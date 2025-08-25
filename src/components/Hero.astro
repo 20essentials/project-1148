@@ -1,0 +1,54 @@
+<canvas></canvas>
+
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+  }
+</style>
+
+<script>
+  import { createNoise2D } from "simplex-noise";
+
+  const canvas = document.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  const noise2d = createNoise2D();
+  let width, height;
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  let tick = 0;
+
+  function animate() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+    ctx.fillRect(0, 0, width, height);
+
+    tick += 0.01;
+
+    const cx = width / 2;
+    const cy = height / 2;
+
+    // Dibujar varias ondas
+    for (let i = 0; i < 30; i++) {
+      const baseRadius = i * 30 + (tick * 40) % 30; // ondas en expansión
+      const noise = noise2d(i * 0.1, tick) * 20; // deformación
+      const radius = baseRadius + noise;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.abs(radius), 0, Math.PI * 2);
+      ctx.strokeStyle = `hsl(${(tick * 100 + i * 12) % 360}, 100%, 60%)`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+</script>
